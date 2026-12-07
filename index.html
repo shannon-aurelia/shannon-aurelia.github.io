@@ -1,17 +1,94 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Azumie | A Mind in Motion</title>
-</head>
-<body>
-    <h1>Welcome to Azumie.</h1>
-    <p>A personal universe of ideas, curiosity,
-       experiences and intellectual exploration.</p>
 
-    <a href="https://atkyoko.blogspot.com">
-        Explore my journal
-    </a>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        article {
+            padding: 25px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        a {
+            color: #2d53fd;
+        }
+
+        #status {
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>AZUMIE</h1>
+    <p>A personal universe of ideas.</p>
+
+    <p id="status">Connecting to Blogger...</p>
+    <div id="articles"></div>
+
+    <script>
+        function loadArticles(data) {
+            const container = document.getElementById("articles");
+            const entries = data.feed.entry || [];
+
+            document.getElementById("status").textContent =
+                "Connected to Blogger! " +
+                entries.length + " articles retrieved.";
+
+            entries.forEach(post => {
+                const article = document.createElement("article");
+
+                const title = document.createElement("h2");
+                title.textContent = post.title.$t;
+
+                const date = document.createElement("p");
+                date.textContent = new Date(
+                    post.published.$t
+                ).toLocaleDateString();
+
+                const content = document.createElement("p");
+                const parsed = new DOMParser().parseFromString(
+                    post.content?.$t || post.summary?.$t || "",
+                    "text/html"
+                );
+
+                content.textContent =
+                    (parsed.body.textContent || "").slice(0, 300) + "...";
+
+                article.append(title, date, content);
+                container.appendChild(article);
+            });
+        }
+
+        const feed = document.createElement("script");
+
+        feed.src =
+            "https://atkyoko.blogspot.com/feeds/posts/default" +
+            "?alt=json-in-script&max-results=10&callback=loadArticles";
+
+        feed.onerror = function () {
+            document.getElementById("status").textContent =
+                "Unable to connect to Blogger. Check your feed settings.";
+        };
+
+        document.body.appendChild(feed);
+    </script>
+
 </body>
 </html>
